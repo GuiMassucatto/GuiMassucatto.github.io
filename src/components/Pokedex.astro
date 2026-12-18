@@ -1,0 +1,779 @@
+---
+import { projetos } from '../conteudo';
+
+type ProjetoExtendido = (typeof projetos)[number] & {
+  habilidade?: string;
+  github?: string;
+  preview?: string;
+};
+
+const lista = projetos as ProjetoExtendido[];
+const capturados = lista.filter((p) => p.status === 'capturado').length;
+const todosTipos = Array.from(new Set(lista.flatMap((p) => p.tipos)));
+---
+
+<div class="stage">
+  <div class="dex" id="dex">
+    <div class="inside" id="inside" inert>
+      <div class="lights" id="lights">
+        <i class="led-main" id="led-secret" title="LED de status"></i>
+        <i></i>
+        <i></i>
+        <span class="px">PROJÉDEX</span>
+
+        <div class="top-actions">
+          <button
+            type="button"
+            class="ctrl-btn"
+            id="btn-sound"
+            aria-pressed="false"
+            title="Ativar efeitos sonoros"
+          >
+            🔇
+          </button>
+
+          <button
+            type="button"
+            class="ctrl-btn"
+            id="btn-voice"
+            title="Ouvir descrição do projeto"
+          >
+            🗣️
+          </button>
+
+          <button type="button" class="fechar" id="fechar">
+            Fechar
+          </button>
+        </div>
+      </div>
+
+      <div
+        class="filters"
+        id="filters"
+        role="group"
+        aria-label="Filtrar por tecnologia"
+      >
+        <button type="button" class="filter-chip active" data-type="all">
+          todos
+        </button>
+
+        {todosTipos.map((tipo) => (
+          <button
+            type="button"
+            class="filter-chip"
+            data-type={tipo.toLowerCase()}
+          >
+            {tipo}
+          </button>
+        ))}
+      </div>
+
+      <div class="screen scanlines">
+        <ul class="list" id="list">
+          {lista.map((p, i) => (
+            <li data-types={p.tipos.map((t) => t.toLowerCase()).join(',')}>
+              <button
+                type="button"
+                aria-pressed={i === 0 ? 'true' : 'false'}
+                data-i={i}
+              >
+                {p.icone && (
+                  <img
+                    class="mini-icon"
+                    src={p.icone}
+                    alt=""
+                    loading="lazy"
+                  />
+                )}
+
+                <span class="item-name">{p.nome}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <div class="details" id="details" aria-live="polite">
+          {lista.map((p, i) => (
+            <article
+              class="detail"
+              data-i={i}
+              data-speech={`Entrada número ${i + 1} desbloqueada! Projeto identificado: ${p.nome}. Tipo: ${p.tipos.join(', ')}. Análise: ${p.texto}`}
+              hidden={i !== 0}
+            >
+              <div class="top">
+                {p.icone && (
+                  <img
+                    class="preview-media"
+                    src={p.icone}
+                    alt={`Preview de ${p.nome}`}
+                    loading="lazy"
+                  />
+                )}
+
+                <div>
+                  <small class="px">
+                    Nº {String(i + 1).padStart(3, '0')}
+                  </small>
+
+                  <h2 class="px">{p.nome}</h2>
+
+                  <div class="types">
+                    {p.tipos.map((t) => (
+                      <b data-tipo={t.toLowerCase()}>{t}</b>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <p class="flavor">{p.texto}</p>
+
+              {p.habilidade && (
+                <p class="ability">
+                  <strong class="px">Habilidade:</strong> {p.habilidade}
+                </p>
+              )}
+
+              <div class="stats">
+                {Object.entries(p.stats).map(([k, v]) => (
+                  <>
+                    <span>{k}</span>
+                    <span class="bar">
+                      <i style={`--w:${v}%`}></i>
+                    </span>
+                  </>
+                ))}
+              </div>
+
+              <div class="actions">
+                <a
+                  class="go"
+                  href={p.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Ver projeto
+                </a>
+
+                {p.codigo && (
+                  <a
+                    class="go secondary"
+                    href={p.codigo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Código
+                  </a>
+                )}
+              </div>
+            </article>
+          ))}
+
+          <article
+            class="detail secret-card"
+            id="secret-panel"
+            data-speech="Entrada secreta número 151 desbloqueada! Parabéns, treinador! Você encontrou uma curiosidade rara desta Pokédex."
+            hidden
+          >
+            <div class="top">
+              <img
+                class="secret-photo"
+                src="/images/perfil/Foto de Rosto - Guilherme Stafocher Massucatto.jpeg"
+                alt="Foto de Guilherme"
+                loading="lazy"
+              />
+
+              <div>
+                <small class="px">Nº 151 • RARO</small>
+                <h2 class="px">DEV SECRET</h2>
+
+                <div class="types">
+                  <b>CURIOSIDADE</b>
+                  <b>EASTER EGG</b>
+                </div>
+              </div>
+            </div>
+
+            <p class="flavor">
+              Você encontrou a entrada oculta! Se chegou até aqui clicando
+              nos LEDs, é sinal de que valoriza atenção aos detalhes:
+              exatamente o que eu tento colocar em cada linha de código.
+            </p>
+
+            <div class="stats">
+              <span>Café</span>
+              <span class="bar"><i style="--w:100%"></i></span>
+
+              <span>Vontade de codar</span>
+              <span class="bar"><i style="--w:100%"></i></span>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="go" id="exit-secret">
+                Voltar à lista
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="foot px">
+        <span>Capturados: {capturados}</span>
+        <span>Vistos: {lista.length}</span>
+        <span>↑ ↓ Navega • ESC fecha</span>
+      </div>
+    </div>
+
+    <button
+      class="cover"
+      id="cover"
+      aria-label="Abrir a Projédex"
+      aria-expanded="false"
+    >
+      <span class="face">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="led"></span>
+        <span class="px">Toque para abrir</span>
+      </span>
+
+      <span class="face back"></span>
+    </button>
+  </div>
+</div>
+
+<p class="hint" id="hint">Clique na Projédex para abrir</p>
+
+<style>
+  /* Controles superiores */
+  .top-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .ctrl-btn {
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: inherit;
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    cursor: pointer;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+
+  .ctrl-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .ctrl-btn[aria-pressed='true'] {
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  .ctrl-btn.speaking {
+    background: rgba(110, 231, 255, 0.3);
+    border-color: #6ee7ff;
+    box-shadow: 0 0 8px rgba(110, 231, 255, 0.5);
+    animation: voicePulse 0.8s infinite alternate;
+  }
+
+  /* LEDs e filtros */
+  .led-main {
+    cursor: pointer;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .lights.pulsing .led-main {
+    box-shadow: 0 0 12px 4px #6ee7ff;
+    transform: scale(1.15);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.4rem 0.6rem;
+    background: rgba(0, 0, 0, 0.15);
+  }
+
+  .filter-chip {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.75;
+    transition: opacity 0.15s, background 0.15s;
+  }
+
+  .filter-chip:hover,
+  .filter-chip.active {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  /* Tela e animações */
+  .scanlines {
+    position: relative;
+  }
+
+  .scanlines::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.04) 0px,
+      rgba(0, 0, 0, 0.04) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
+  .detail:not([hidden]) {
+    animation: lcdFade 0.22s ease-out;
+  }
+
+  .detail .bar i {
+    display: block;
+    width: var(--w, 0%);
+    animation: fillBar 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes lcdFade {
+    from {
+      opacity: 0.2;
+      transform: translateY(3px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fillBar {
+    from {
+      width: 0%;
+    }
+
+    to {
+      width: var(--w, 0%);
+    }
+  }
+
+  @keyframes voicePulse {
+    from {
+      transform: scale(1);
+    }
+
+    to {
+      transform: scale(1.08);
+    }
+  }
+
+  /* Elementos dos projetos */
+  .preview-media {
+    width: 88px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 2px solid rgba(0, 0, 0, 0.25);
+  }
+
+  .ability {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.6rem;
+    border-left: 3px solid currentColor;
+    background: rgba(0, 0, 0, 0.08);
+    margin: 0.5rem 0;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .go.secondary {
+    opacity: 0.85;
+  }
+
+  /* Easter egg */
+  .secret-glyph {
+    display: grid;
+    place-items: center;
+    font-size: 2.2rem;
+    color: #facc15;
+  }
+</style>
+
+<script>
+  // Elementos da Pokédex
+  const dex = document.getElementById('dex')!;
+  const inside = document.getElementById('inside') as HTMLElement;
+  const cover = document.getElementById('cover') as HTMLButtonElement;
+  const hint = document.getElementById('hint')!;
+  const lights = document.getElementById('lights')!;
+  const ledSecret = document.getElementById('led-secret')!;
+  const btnSound = document.getElementById('btn-sound') as HTMLButtonElement;
+  const btnVoice = document.getElementById('btn-voice') as HTMLButtonElement;
+  const secretPanel = document.getElementById('secret-panel') as HTMLElement;
+  const exitSecret = document.getElementById('exit-secret') as HTMLButtonElement;
+
+  const listItems = Array.from(
+    document.querySelectorAll<HTMLLIElement>('#list li')
+  );
+
+  const buttons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('#list button')
+  );
+
+  const panels = Array.from(
+    document.querySelectorAll<HTMLElement>('.detail:not(#secret-panel)')
+  );
+
+  const filterBtns = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('#filters .filter-chip')
+  );
+
+  let atual = 0;
+  let soundOn = false;
+  let secretClicks = 0;
+  let secretTimer: number | undefined;
+  let audioCtx: AudioContext | null = null;
+
+  // Sistema de voz
+  function escolherVoz(): SpeechSynthesisVoice | null {
+    const vozes = window.speechSynthesis.getVoices();
+
+    const brasileiras = vozes.filter(
+      (voz) => voz.lang.toLowerCase() === 'pt-br'
+    );
+
+    const portuguesas = vozes.filter(
+      (voz) => voz.lang.toLowerCase().startsWith('pt')
+    );
+
+    const candidatas = brasileiras.length > 0
+      ? brasileiras
+      : portuguesas;
+
+    if (candidatas.length === 0) return null;
+
+    const preferida = candidatas.find((voz) =>
+      /google português|google portuguese|microsoft francisca|francisca/i.test(
+        voz.name
+      )
+    );
+
+    return preferida || candidatas[0];
+  }
+
+  // Os navegadores podem carregar as vozes de maneira assíncrona.
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.onvoiceschanged = () => {
+      escolherVoz();
+    };
+  }
+
+  function pararVoz() {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  }
+
+  function falarAtual() {
+    if (!('speechSynthesis' in window)) {
+      alert('Seu navegador não oferece suporte à síntese de voz.');
+      return;
+    }
+
+    pararVoz();
+
+    const ativo = !secretPanel.hidden
+      ? secretPanel
+      : panels[atual];
+
+    const texto = ativo?.dataset.speech;
+
+    if (!texto) return;
+
+    const utter = new SpeechSynthesisUtterance(texto);
+
+    utter.lang = 'pt-BR';
+
+    const voz = escolherVoz();
+
+    if (voz) {
+      utter.voice = voz;
+    }
+
+    // Ajustes da voz para manter o estilo da Pokédex.
+    utter.rate = 1.02;
+    utter.pitch = 1.3;
+    utter.volume = 1;
+
+    utter.onstart = () => {
+      pulsarLed();
+      btnVoice.classList.add('speaking');
+    };
+
+    utter.onend = () => {
+      btnVoice.classList.remove('speaking');
+    };
+
+    utter.onerror = () => {
+      btnVoice.classList.remove('speaking');
+    };
+
+    window.speechSynthesis.speak(utter);
+  }
+
+  // Efeitos sonoros
+  function beep(
+    freq = 660,
+    duration = 0.06,
+    type: OscillatorType = 'square'
+  ) {
+    if (!soundOn) return;
+
+    try {
+      audioCtx ??= new (
+        window.AudioContext ||
+        (window as unknown as {
+          webkitAudioContext: typeof AudioContext;
+        }).webkitAudioContext
+      )();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        audioCtx.currentTime + duration
+      );
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch {
+      // O navegador pode bloquear a reprodução de áudio.
+    }
+  }
+
+  // Efeitos visuais
+  function pulsarLed() {
+    lights.classList.remove('pulsing');
+
+    void lights.offsetWidth;
+
+    lights.classList.add('pulsing');
+
+    setTimeout(() => {
+      lights.classList.remove('pulsing');
+    }, 320);
+  }
+
+  // Abertura e fechamento
+  function abrir(open: boolean) {
+    dex.classList.toggle('open', open);
+
+    inside.inert = !open;
+
+    cover.setAttribute('aria-expanded', String(open));
+
+    hint.textContent = open
+      ? 'Use as setas ou clique para trocar de projeto'
+      : 'Clique na Projédex para abrir';
+
+    if (open) {
+      beep(520, 0.08);
+      pulsarLed();
+
+      setTimeout(() => buttons[atual]?.focus(), 700);
+    } else {
+      pararVoz();
+      beep(340, 0.08);
+      cover.focus();
+    }
+  }
+
+  // Navegação entre projetos
+  function mostrar(i: number) {
+    pararVoz();
+
+    secretPanel.hidden = true;
+
+    atual = i;
+
+    buttons.forEach((b, k) => {
+      b.setAttribute('aria-pressed', String(k === i));
+    });
+
+    panels.forEach((p, k) => {
+      p.hidden = k !== i;
+    });
+
+    pulsarLed();
+    beep(740, 0.05);
+  }
+
+  // Exibição da entrada secreta
+  function mostrarSecreto() {
+    pararVoz();
+
+    panels.forEach((p) => {
+      p.hidden = true;
+    });
+
+    buttons.forEach((b) => {
+      b.setAttribute('aria-pressed', 'false');
+    });
+
+    secretPanel.hidden = false;
+
+    pulsarLed();
+
+    beep(880, 0.08);
+
+    setTimeout(() => beep(1174, 0.12), 90);
+  }
+
+  // Identifica os projetos que continuam visíveis após a filtragem.
+  function visiveis(): number[] {
+    return listItems
+      .map((li, idx) => (li.hidden ? -1 : idx))
+      .filter((idx) => idx !== -1);
+  }
+
+  // Eventos principais
+  cover.addEventListener('click', () => abrir(true));
+
+  document
+    .getElementById('fechar')!
+    .addEventListener('click', () => abrir(false));
+
+  buttons.forEach((b, i) => {
+    b.addEventListener('click', () => mostrar(i));
+  });
+
+  btnSound.addEventListener('click', () => {
+    soundOn = !soundOn;
+
+    btnSound.setAttribute('aria-pressed', String(soundOn));
+
+    btnSound.textContent = soundOn ? '🔊' : '🔇';
+
+    btnSound.title = soundOn
+      ? 'Silenciar efeitos sonoros'
+      : 'Ativar efeitos sonoros';
+
+    if (soundOn) {
+      beep(660, 0.06);
+    }
+  });
+
+  btnVoice.addEventListener('click', () => {
+    if (window.speechSynthesis.speaking) {
+      pararVoz();
+      btnVoice.classList.remove('speaking');
+      return;
+    }
+
+    falarAtual();
+  });
+
+  // Filtros por tecnologia
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const type = btn.dataset.type!;
+
+      filterBtns.forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+
+      listItems.forEach((li) => {
+        const types = (li.dataset.types || '').split(',');
+
+        li.hidden = type !== 'all' && !types.includes(type);
+      });
+
+      const disponiveis = visiveis();
+
+      if (
+        disponiveis.length > 0 &&
+        !disponiveis.includes(atual)
+      ) {
+        mostrar(disponiveis[0]);
+      } else {
+        beep(600, 0.04);
+      }
+    });
+  });
+
+  // Três cliques rápidos no primeiro LED desbloqueiam o Easter Egg.
+  ledSecret.addEventListener('click', () => {
+    secretClicks++;
+
+    clearTimeout(secretTimer);
+
+    if (secretClicks >= 3) {
+      secretClicks = 0;
+      mostrarSecreto();
+    } else {
+      secretTimer = window.setTimeout(
+        () => (secretClicks = 0),
+        1200
+      );
+    }
+  });
+
+  exitSecret.addEventListener('click', () => mostrar(atual));
+
+  // Navegação por teclado
+  document.addEventListener('keydown', (e) => {
+    if (!dex.classList.contains('open')) return;
+
+    if (e.key === 'Escape') {
+      abrir(false);
+      return;
+    }
+
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const disponiveis = visiveis();
+
+      if (disponiveis.length === 0) return;
+
+      e.preventDefault();
+
+      const pos = disponiveis.indexOf(atual);
+
+      const nextPos =
+        (
+          pos +
+          (e.key === 'ArrowDown' ? 1 : -1) +
+          disponiveis.length
+        ) % disponiveis.length;
+
+      const nextIdx = disponiveis[nextPos];
+
+      mostrar(nextIdx);
+
+      buttons[nextIdx].focus();
+    }
+  });
+</script>

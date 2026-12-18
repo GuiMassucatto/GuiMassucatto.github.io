@@ -1,0 +1,271 @@
+---
+import Base from '../layouts/Base.astro';
+import Pokedex from '../components/Pokedex.astro';
+import {
+  perfil,
+  links,
+  destaque,
+  projetos,
+  experiencias,
+  cursos,
+  sobre,
+  contato,
+  cartao,
+  premios,
+} from '../conteudo';
+
+const capturados = projetos.filter((p) => p.status === 'capturado').length;
+const insignias = Array.from(
+  { length: cartao.totalInsignias },
+  (_, i) => cursos[i]
+);
+---
+
+<Base titulo={`${perfil.nome} · ${perfil.titulo}`} descricao={perfil.descricaoSite}>
+  <header class="topo">
+    <a class="px marca" href="#topo">{perfil.nome.split(' ')[0]}</a>
+    <nav aria-label="Seções">
+      <a href="#projetos">Projetos</a>
+      <a href="#experiencias">Experiências</a>
+      <a href="#cursos">Cursos</a>
+      <a href="#premios">Prêmios</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero" id="topo">
+      <div>
+        <h1 class="px">{perfil.nome}</h1>
+        <p class="sub">{perfil.titulo} · {perfil.cidade}</p>
+        <p class="resumo">{perfil.resumo}</p>
+        <div class="btns">
+          <a class="btn main" href="#projetos">Ver projetos</a>
+          <a class="btn" target="_blank" href={links.curriculo}>Currículo</a>
+          <a class="btn" target="_blank" href={links.linkedin}>Linkedin</a>
+          <a class="btn" target="_blank" href={links.github}>GitHub</a>
+          <a class="btn" target="_blank" href={links.lattes}>Lattes</a>
+        </div>
+      </div>
+      <div><Pokedex /></div>
+    </div>
+
+    <section class="sec" id="projetos">
+      <h2 class="px">Projetos</h2>
+      <p class="lead">Praticamente os mesmos projetos da Projédex, com mais detalhe.</p>
+
+      <div class="feat">
+        <div>
+          <span class="tag">{destaque.tag}</span>
+          <span class="selo">{destaque.selo}</span>
+          <h3>{destaque.nome}</h3>
+          <p class="gap">{destaque.texto}</p>
+          <div class="chips">{destaque.stack.map((t) => <span>{t}</span>)}</div>
+          <p class="aviso">{destaque.aviso}</p>
+        </div>
+        <div>
+          <p>Minha parte</p>
+          <ul>{destaque.parte.map((x) => <li>{x}</li>)}</ul>
+        </div>
+      </div>
+
+      <div class="cards">
+        {projetos.map((p) => (
+          <article class="card">
+            {p.imagem ? (
+              <img class="ph" src={p.imagem} alt={`Tela do projeto ${p.nome}`} loading="lazy" />
+            ) : (
+              <div class="ph">print do projeto</div>
+            )}
+            <span class="tag">{p.tag}</span>
+            <h3>{p.nome}</h3>
+            <p>{p.texto}</p>
+            <div class="chips">{p.tipos.map((t) => <span>{t}</span>)}</div>
+            <div class="acoes">
+              <a target="_blank" href={p.link}>Abrir projeto</a>
+              {p.codigo && <a target="_blank" href={p.codigo}>Código</a>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="sec" id="experiencias">
+      <h2 class="px">Experiências</h2>
+      <p class="lead">Minha trajetória, da primeira à última evolução.</p>
+      <div class="rows">
+        {experiencias.map((t) => (
+          <div class="row">
+            <span class="data">{t.data}</span>
+            <div>
+              <b>{t.cargo}</b>
+              <div class="tag">{t.onde}</div>
+              <ul>{t.itens.map((i) => <li>{i}</li>)}</ul>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="sec" id="cursos">
+      <h2 class="px">Cursos</h2>
+      <p class="lead">Certificados e cursos, como insígnias de ginásio.</p>
+      <div class="badges">
+        {cursos.map((c) => (
+          <div class="badge">
+            <div class="badge-imagem">
+              <img
+                src={c.imagem}
+                alt={`Credencial ${c.nome}`}
+                loading="lazy"
+              />
+            </div>
+            <div class="badge-info">
+              <span class="tag">{c.emissor}</span>
+              <b>{c.nome}</b>
+              <p>{c.data}</p>
+              <a href={c.link} target="_blank" rel="noopener noreferrer">
+                Ver certificado
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="sec" id="premios">
+      <h2 class="px">Prêmios</h2>
+      <p class="lead">Meu hall da fama.</p>
+      <div class="pr-estante">
+        <div class="pr-barra" aria-hidden="true"></div>
+        <ul class="pr-itens">
+          {premios.map((p, i) => (
+            <li class="pr-item">
+              <div class={`pr-pend pr-${p.tipo}`} style={`--d:${-i * 1.3}s`}>
+                <span class="pr-gancho"></span>
+                <span class="pr-fita"></span>
+                {p.tipo === 'SENAI'
+                  ? <span class="pr-estrela" aria-hidden="true"><span></span></span>
+                  : <span class="pr-medal" aria-hidden="true">★</span>}
+              </div>
+              <span class="pr-ano px">{p.ano}</span>
+              <h3>{p.nome}</h3>
+              <p>{p.desc}</p>
+              {p.certificado && (
+                <a class="pr-ver" href={p.certificado} target="_blank" rel="noopener noreferrer">
+                  Ver certificado ↗
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" id="sobre">
+      <h2 class="px">Sobre</h2>
+      <p class="lead">Meu cartão de treinador.</p>
+      <div class="two">
+        <div>
+          <p class="big">{sobre.texto}</p>
+        </div>
+
+        <div class="tc-wrap">
+          <div class="tc-cena" id="tc-cena">
+            <div class="tc-card">
+              <section class="tc-lado" id="tc-frente" aria-label="Frente do cartão">
+                <div class="tc-faixa px"><span>CARTÃO DE TREINADOR</span><i></i></div>
+                <div class="tc-corpo">
+                  <div class="tc-linhas">
+                    <div class="tc-l"><span>Nº ID</span><b class="px">{cartao.id}</b></div>
+                    <div class="tc-l tc-nome"><span>Nome</span><b>{perfil.nome}</b></div>
+                    <div class="tc-l"><span>Projédex</span><b>{capturados} / {projetos.length}</b></div>
+                    <div class="tc-l"><span>Tempo</span><b>{cartao.experiencia}</b></div>
+                  </div>
+                  <div class="tc-foto">
+                    {cartao.foto
+                      ? <img src={cartao.foto} alt={`Foto de ${perfil.nome}`} />
+                      : <span class="tc-sil"></span>}
+                  </div>
+                </div>
+                <div class="tc-ins">
+                  <span class="tc-rotulo px">INSÍGNIAS</span>
+                  <div
+                    class="tc-insignias"
+                    role="img"
+                    aria-label={`${cursos.length} de ${cartao.totalInsignias} insígnias conquistadas`}
+                  >
+                    {insignias.map((c) => (
+                      <div class={`tc-insignia ${c ? 'on' : ''}`}>
+                        {c?.imagem && (
+                          <img src={c.imagem} alt="" loading="lazy" />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              <section class="tc-lado tc-verso" id="tc-verso" aria-label="Verso do cartão" inert>
+                <div class="tc-faixa px"><span>FORMAÇÃO E STACK</span><i></i></div>
+                <div class="tc-bio" tabindex="0">
+                  {sobre.formacao.map((f) => (
+                    <p class="tc-form">
+                      <b>{f.curso}</b><br />
+                      <span>{f.onde}</span>
+                    </p>
+                  ))}
+                  {Object.entries(sobre.stack).map(([g, a]) => (
+                    <>
+                      <div class="tc-grp">{g}</div>
+                      <div class="tc-chips">{a.map((t) => <span>{t}</span>)}</div>
+                    </>
+                  ))}
+                </div>
+              </section>
+            </div>
+          </div>
+          <button class="btn tc-virar" id="virar" type="button" aria-pressed="false">
+            Virar o cartão
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="contato">
+      <h2 class="px">Contato</h2>
+      <p class="lead">{contato.texto}</p>
+      <a class="mail" href={`mailto:${links.email}`}>{links.email}</a>
+      <div class="btns">
+        <a class="btn main" href={`mailto:${links.email}`}>Enviar e-mail</a>
+        <a class="btn" target="_blank" href={links.linkedin}>Linkedin</a>
+        <a class="btn" target="_blank" href={links.github}>Github</a>
+        <a class="btn" target="_blank" href={links.instagram}>Instagram</a>
+        <a class="btn" target="_blank" href={links.lattes}>Lattes</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <span>© {new Date().getFullYear()} {perfil.nome}</span>
+    <a href="#topo">Voltar ao topo</a>
+  </footer>
+</Base>
+
+<script>
+  const cena = document.getElementById('tc-cena')!;
+  const virar = document.getElementById('virar')!;
+  const frente = document.getElementById('tc-frente') as HTMLElement;
+  const verso = document.getElementById('tc-verso') as HTMLElement;
+
+  virar.addEventListener('click', () => {
+    const v = cena.classList.toggle('virado');
+
+    frente.inert = v;
+    verso.inert = !v;
+
+    virar.setAttribute('aria-pressed', String(v));
+    virar.textContent = v ? 'Ver a frente' : 'Virar o cartão';
+  });
+</script>
